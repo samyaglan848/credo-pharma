@@ -8,7 +8,6 @@ import {
   ShieldCheck, 
   Infinity as InfinityIcon, 
   Building2, 
-  Store, 
   ChevronDown, 
   ChevronUp, 
   Send, 
@@ -26,7 +25,7 @@ export default function PricingSection({ onOpenDownloadModal }) {
   // Billing cycle for Core Software: 'monthly' | 'quarterly' | 'yearly' | 'lifetime'
   const [coreCycle, setCoreCycle] = useState('yearly');
 
-  // Selected core tier for active highlight: 'basic' | 'pro' | 'ultra'
+  // Selected core tier for active highlight: 'pro' | 'ultra'
   const [selectedTier, setSelectedTier] = useState('pro');
 
   // Comparison table toggle
@@ -34,37 +33,6 @@ export default function PricingSection({ onOpenDownloadModal }) {
 
   // Plans Data Matrix
   const corePlans = {
-    basic: {
-      id: 'basic',
-      name: 'الباقة العادية',
-      englishName: 'Credo Standard',
-      icon: Store,
-      badge: 'الأساس المتكامل لكل صيدلية',
-      description: 'نظام متكامل يشمل كل ما تحتاجه الصيدلية لإدارة البيع، الشراء، المخازن، حسابات الموردين، والذكاء الاصطناعي.',
-      prices: {
-        monthly: livePlans?.basic?.prices?.monthly ?? 300,
-        quarterly: livePlans?.basic?.prices?.quarterly ?? 800,
-        yearly: livePlans?.basic?.prices?.yearly ?? 2500,
-        lifetime: livePlans?.basic?.prices?.lifetime ?? 6500,
-      },
-      hasWhatsapp: false,
-      hasMultiBranch: false,
-      maxDevices: 'جهاز كاشير رئيسي واحد (1 Device)',
-      specs: [
-        { label: 'نقطة بيع كاشير فائقة السرعة (POS) وإصدار الفواتير', included: true },
-        { label: 'قاعدة بيانات شاملة 26,000+ دواء محدثة', included: true },
-        { label: 'إدارة المبيعات، المشتريات، المخزون، والجرد الدوري', included: true },
-        { label: 'حسابات الموردين المتقدمة، الفواتير الآجلة، والشيكات', included: true },
-        { label: 'تقارير أرباح يومية وشهرية وتحليل هوامش الربح', included: true },
-        { label: 'المساعد الصيدلي بالذكاء الاصطناعي', included: true, ai: true },
-        { label: 'تنبيهات الصلاحيات، رواكد الأدوية، والنسخ الاحتياطي', included: true },
-        { label: 'جهاز كاشير رئيسي واحد (1 Device)', included: true },
-        { label: 'دعم فني وتدريب صيدلي كامل مجاناً', included: true },
-        { label: 'ربط منظومة الواتساب السحابية وكروت العملاء', included: false },
-        { label: 'تعدد الفروع والربط السحابي المركزي', included: false },
-      ],
-      highlight: false,
-    },
     pro: {
       id: 'pro',
       name: 'باقة برو الاحترافية',
@@ -72,10 +40,10 @@ export default function PricingSection({ onOpenDownloadModal }) {
       icon: Zap,
       badge: 'الأكثر طلباً ومبيعاً بين الصيادلة',
       popular: true,
-      description: 'كل مميزات النظام الأساسي والذكاء الاصطناعي + منظومة الواتساب الخارقة للتواصل التلقائي ومضاعفة المبيعات.',
+      description: 'السيستم كامل بكل مميزاته: البيع والشراء والمخزون والحسابات والتقارير، ومعاهم الواتساب والمساعد الذكي مجاناً.',
       prices: {
         monthly: livePlans?.pro?.prices?.monthly ?? 450,
-        quarterly: livePlans?.pro?.prices?.quarterly ?? 1500,
+        quarterly: livePlans?.pro?.prices?.quarterly ?? 1300,
         yearly: livePlans?.pro?.prices?.yearly ?? 3500,
         lifetime: livePlans?.pro?.prices?.lifetime ?? 7500,
       },
@@ -83,11 +51,15 @@ export default function PricingSection({ onOpenDownloadModal }) {
       hasMultiBranch: false,
       maxDevices: 'حتى 3 أجهزة على نفس الشبكة المحلية',
       specs: [
-        { label: 'كل مميزات النظام الأساسي وإدارة الصيدلية بالكامل', included: true },
-        { label: 'المساعد الصيدلي بالذكاء الاصطناعي', included: true, ai: true },
+        { label: 'نقطة بيع كاشير فائقة السرعة (POS) وقاعدة بيانات 26,000+ دواء', included: true },
+        { label: 'إدارة المبيعات، المشتريات، المخزون، والجرد الدوري', included: true },
+        { label: 'حسابات الموردين والعملاء والفواتير الآجلة والشيكات', included: true },
+        { label: 'التقارير المالية وتقارير الأرباح اليومية والشهرية', included: true },
+        { label: 'تنبيهات الصلاحيات، رواكد الأدوية، والنسخ الاحتياطي', included: true },
+        { label: 'المساعد الصيدلي بالذكاء الاصطناعي (مجاناً)', included: true, ai: true },
         { label: 'ترخيص حتى 3 أجهزة كاشير وصيادلة على نفس الشبكة', included: true },
-        { label: 'التواصل مع العملاء تلقائياً وإرسال الفواتير عبر الواتساب', included: true, super: true },
-        { label: 'كروت العملاء الرقمية وإرسال التنبيهات الشهرية للحسابات والعملاء', included: true, super: true },
+        { label: 'التواصل مع العملاء تلقائياً وإرسال الفواتير عبر الواتساب مجاناً', included: true, super: true },
+        { label: 'إرسال التنبيهات الشهرية للحسابات والعملاء عبر الواتساب', included: true, super: true },
         { label: 'إرسال النواقص بضغطة زر للموردين عبر الواتساب', included: true, super: true },
         { label: 'سؤال واستشارة المساعد الذكي مباشرة من الهاتف عبر الواتساب', included: true, super: true },
         { label: 'دعم فني سريع بأولوية متقدمة', included: true },
@@ -102,7 +74,7 @@ export default function PricingSection({ onOpenDownloadModal }) {
       icon: Building2,
       badge: 'للسلاسل والفروع والنمو السريع',
       popular: false,
-      description: 'الباقة الخارقة الشاملة: كل مميزات السيستم والذكاء الاصطناعي ومنظومة الواتساب + إدارة مركزية للفروع المتعددة.',
+      description: 'الباقة الخارقة الشاملة: كل مميزات السيستم، والواتساب والمساعد الذكي مجاناً + إدارة مركزية للفروع المتعددة.',
       prices: {
         monthly: livePlans?.ultra?.prices?.monthly ?? 750,
         quarterly: livePlans?.ultra?.prices?.quarterly ?? 2100,
@@ -114,8 +86,8 @@ export default function PricingSection({ onOpenDownloadModal }) {
       maxDevices: 'عدد أجهزة وصيادلة غير محدود',
       specs: [
         { label: 'كل مميزات باقة برو ومنظومة الواتساب بالكامل', included: true },
-        { label: 'المساعد الصيدلي بالذكاء الاصطناعي', included: true, ai: true },
-        { label: 'منظومة الواتساب الشاملة بكامل خصائصها', included: true, super: true },
+        { label: 'المساعد الصيدلي بالذكاء الاصطناعي (مجاناً)', included: true, ai: true },
+        { label: 'منظومة الواتساب كاملة (مجاناً)', included: true, super: true },
         { label: 'إدارة وربط الفروع المتعددة مركزياً في شاشة تحكم واحدة', included: true, super: true },
         { label: 'مزامنة سحابية لحظية بين الفروع والمخزن الرئيسي', included: true, super: true },
         { label: 'تحويل ونقل الأدوية والنواقص بين الصيدليات بنقرة زر', included: true, super: true },
@@ -152,7 +124,7 @@ export default function PricingSection({ onOpenDownloadModal }) {
     if (activePlan.hasWhatsapp) {
       msg += `💬 المميزات المفعلة في الباقة:\n`;
       msg += `   • التواصل مع العملاء تلقائياً وإرسال الفواتير عبر الواتساب\n`;
-      msg += `   • كروت العملاء الرقمية وإرسال التنبيهات الشهرية للحسابات والعملاء\n`;
+      msg += `   • إرسال التنبيهات الشهرية للحسابات والعملاء عبر الواتساب\n`;
       msg += `   • إرسال النواقص بضغطة زر للموردين عبر الواتساب\n`;
       msg += `   • سؤال واستشارة المساعد الذكي من الهاتف عبر الواتساب\n`;
     }
@@ -187,7 +159,7 @@ export default function PricingSection({ onOpenDownloadModal }) {
           </h2>
 
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-tajawal">
-            جميع الباقات تشمل أساسيات البيع، الشراء، المخازن، حسابات الموردين، والذكاء الاصطناعي. اختر باقة <span className="font-bold text-tangerine-600 dark:text-tangerine-400">برو</span> لمنظومة الواتساب الخارقة، أو باقة <span className="font-bold text-cyan-600 dark:text-cyan-400">ألترا</span> لإدارة السلاسل والفروع.
+            كل مميزات السيستم مفتوحة في الباقتين، و<span className="font-bold text-tangerine-600 dark:text-tangerine-400">الواتساب والمساعد الذكي مجاناً</span>. اختار <span className="font-bold text-tangerine-600 dark:text-tangerine-400">برو</span> لو عندك صيدلية واحدة، أو <span className="font-bold text-cyan-600 dark:text-cyan-400">ألترا</span> لو عندك أكتر من فرع.
           </p>
         </div>
 
@@ -258,9 +230,9 @@ export default function PricingSection({ onOpenDownloadModal }) {
         </div>
 
         {/* ======================================================== */}
-        {/* 2. Core Pricing Cards Grid (Basic, Pro, Ultra) */}
+        {/* 2. Core Pricing Cards Grid (Pro, Ultra) */}
         {/* ======================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch mb-20 max-w-5xl mx-auto">
           
           {Object.values(corePlans).map((plan) => {
             const Icon = plan.icon;
@@ -425,7 +397,7 @@ export default function PricingSection({ onOpenDownloadModal }) {
               onClick={() => setShowComparison(!showComparison)}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-[#022838] border-2 border-cyan-400/60 dark:border-cyan-500/50 text-slate-800 dark:text-cyan-200 font-bold text-sm shadow-md hover:bg-cyan-50 dark:hover:bg-[#02354a] transition cursor-pointer"
             >
-              <span>{showComparison ? 'إخفاء جدول المقارنة التفصيلي' : 'عرض جدول المقارنة التفصيلي بين الباقات الثلاث'}</span>
+              <span>{showComparison ? 'إخفاء جدول المقارنة التفصيلي' : 'عرض جدول المقارنة التفصيلي بين الباقتين'}</span>
               {showComparison ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
           </div>
@@ -436,10 +408,6 @@ export default function PricingSection({ onOpenDownloadModal }) {
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-[#01222f]">
                     <th className="p-4 sm:p-5 font-black text-slate-900 dark:text-white">الميزة والخاصية</th>
-                    <th className="p-4 sm:p-5 font-black text-slate-900 dark:text-white text-center">
-                      الباقة العادية
-                      <span className="block text-[11px] font-mono text-cyan-600 font-bold">{corePlans.basic.prices[coreCycle]?.toLocaleString("ar-EG")} ج/{getCycleLabel(coreCycle)}</span>
-                    </th>
                     <th className="p-4 sm:p-5 font-black text-tangerine-600 dark:text-tangerine-400 text-center">
                       باقة برو ⭐
                       <span className="block text-[11px] font-mono text-tangerine-500 font-bold">{corePlans.pro.prices[coreCycle]?.toLocaleString("ar-EG")} ج/{getCycleLabel(coreCycle)}</span>
@@ -454,7 +422,7 @@ export default function PricingSection({ onOpenDownloadModal }) {
                   
                   {/* Category: Core System */}
                   <tr className="bg-slate-50/50 dark:bg-slate-900/30">
-                    <td colSpan={4} className="p-2.5 px-4 font-black text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider">
+                    <td colSpan={3} className="p-2.5 px-4 font-black text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider">
                       أولاً: الوظائف الأساسية لإدارة الصيدلية (مشمولة في الجميع)
                     </td>
                   </tr>
@@ -462,11 +430,9 @@ export default function PricingSection({ onOpenDownloadModal }) {
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">نقطة البيع (POS) وقاعدة بيانات 26,000+ دواء</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
-                    <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">إدارة المشتريات، المخازن، والجرد الدوري بالباركود</td>
-                    <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
@@ -474,86 +440,75 @@ export default function PricingSection({ onOpenDownloadModal }) {
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">حسابات الموردين والشيكات والفواتير الآجلة والتقارير المالية</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
-                    <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">المساعد الصيدلي بالذكاء الاصطناعي</td>
-                    <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
 
                   {/* Category: WhatsApp Ecosystem */}
                   <tr className="bg-emerald-50/50 dark:bg-emerald-950/20">
-                    <td colSpan={4} className="p-2.5 px-4 font-black text-emerald-700 dark:text-emerald-300 text-[11px] uppercase tracking-wider">
-                      ثانياً: منظومة الواتساب الخارقة وكروت العملاء (الميزة الحصرية لباقة برو وألترا)
+                    <td colSpan={3} className="p-2.5 px-4 font-black text-emerald-700 dark:text-emerald-300 text-[11px] uppercase tracking-wider">
+                      ثانياً: منظومة الواتساب (مجاناً في الباقتين)
                     </td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">التواصل مع العملاء تلقائياً وإرسال الفواتير عبر الواتساب</td>
-                    <td className="p-4 text-center text-slate-400">-</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-bold text-slate-800 dark:text-slate-200">كروت العملاء الرقمية وإرسال التنبيهات الشهرية للحسابات والعملاء</td>
-                    <td className="p-4 text-center text-slate-400">-</td>
+                    <td className="p-4 font-bold text-slate-800 dark:text-slate-200">إرسال التنبيهات الشهرية للحسابات والعملاء عبر الواتساب</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">إرسال النواقص بضغطة زر للموردين عبر الواتساب</td>
-                    <td className="p-4 text-center text-slate-400">-</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">سؤال واستشارة المساعد الذكي مباشرة من الهاتف عبر الواتساب</td>
-                    <td className="p-4 text-center text-slate-400">-</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
 
                   {/* Category: Multi-Branch */}
                   <tr className="bg-cyan-50/50 dark:bg-cyan-950/20">
-                    <td colSpan={4} className="p-2.5 px-4 font-black text-cyan-700 dark:text-cyan-300 text-[11px] uppercase tracking-wider">
+                    <td colSpan={3} className="p-2.5 px-4 font-black text-cyan-700 dark:text-cyan-300 text-[11px] uppercase tracking-wider">
                       ثالثاً: تعدد الفروع والمزامنة المركزية (حصري لباقة ألترا)
                     </td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">ربط الفروع المتعددة والمخزن الرئيسي سحابياً</td>
                     <td className="p-4 text-center text-slate-400">-</td>
-                    <td className="p-4 text-center text-slate-400">-</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">تحويل ونقل النواقص والأدوية بين الصيدليات بنقرة زر</td>
-                    <td className="p-4 text-center text-slate-400">-</td>
                     <td className="p-4 text-center text-slate-400">-</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">تقارير مجمعة ومقارنة أداء ومبيعات الفروع لحظياً</td>
                     <td className="p-4 text-center text-slate-400">-</td>
-                    <td className="p-4 text-center text-slate-400">-</td>
                     <td className="p-4 text-center"><Check className="w-5 h-5 text-emerald-500 mx-auto" /></td>
                   </tr>
 
                   {/* Category: Licences & Hardware */}
                   <tr className="bg-slate-50/50 dark:bg-slate-900/30">
-                    <td colSpan={4} className="p-2.5 px-4 font-black text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider">
+                    <td colSpan={3} className="p-2.5 px-4 font-black text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider">
                       رابعاً: الأجهزة والدعم الفني
                     </td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">عدد الأجهزة المرخصة على الشبكة</td>
-                    <td className="p-4 text-center text-slate-600 dark:text-slate-400">جهاز رئيسي واحد</td>
                     <td className="p-4 text-center font-bold text-tangerine-600 dark:text-tangerine-400">حتى 3 أجهزة</td>
                     <td className="p-4 text-center font-bold text-emerald-600 dark:text-emerald-400">أجهزة غير محدودة</td>
                   </tr>
                   <tr>
                     <td className="p-4 font-bold text-slate-800 dark:text-slate-200">مستوى الدعم الفني والتدريب</td>
-                    <td className="p-4 text-center text-slate-600 dark:text-slate-400">صيدلي متخصص مجاناً</td>
                     <td className="p-4 text-center font-bold text-tangerine-600 dark:text-tangerine-400">أولوية سريعة</td>
                     <td className="p-4 text-center font-bold text-cyan-600 dark:text-cyan-400">مدير حساب VIP 24/7</td>
                   </tr>
@@ -591,7 +546,7 @@ export default function PricingSection({ onOpenDownloadModal }) {
                 مرونة الترقية في أي وقت
               </h5>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-tajawal">
-                يمكنك الترقية من العادية إلى برو أو ألترا في أي وقت مع احتساب المدة المتبقية من اشتراكك تلقائياً.
+                يمكنك الترقية من برو إلى ألترا في أي وقت مع احتساب المدة المتبقية من اشتراكك تلقائياً.
               </p>
             </div>
           </div>

@@ -3,24 +3,13 @@ import { getApiBase } from '../lib/apiBase.js';
 
 export const DEFAULT_CONFIG = {
   plans: {
-    basic: {
-      id: 'basic',
-      name: 'الباقة العادية',
-      englishName: 'Credo Standard',
-      prices: {
-        monthly: 300,
-        quarterly: 800,
-        yearly: 2500,
-        lifetime: 6500
-      }
-    },
     pro: {
       id: 'pro',
       name: 'باقة برو الاحترافية',
       englishName: 'Credo Pro ⭐',
       prices: {
         monthly: 450,
-        quarterly: 1500,
+        quarterly: 1300,
         yearly: 3500,
         lifetime: 7500
       }
@@ -79,14 +68,6 @@ export function CredoConfigProvider({ children }) {
       ...prev,
       ...newConfig,
       plans: {
-        basic: {
-          ...prev.plans.basic,
-          ...(newConfig.plans?.basic || {}),
-          prices: {
-            ...prev.plans.basic.prices,
-            ...(newConfig.plans?.basic?.prices || {})
-          }
-        },
         pro: {
           ...prev.plans.pro,
           ...(newConfig.plans?.pro || {}),
