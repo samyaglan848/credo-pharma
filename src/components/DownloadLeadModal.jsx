@@ -18,27 +18,53 @@ const EGYPT_GOVERNORATES = [
   'شمال سيناء', 'جنوب سيناء'
 ];
 
+// رابط السحابة الاحتياطي 24/7 عبر دومين الموقع (Vercel -> Cloudflare D1) لضمان العمل على كل شبكات مصر حتى لو اللابتوب مطفي
+const getCloudLeadsBase = () => {
+  if (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    return `${window.location.origin}/cloud-leads`;
+  }
+  return 'https://www.credo-pharma.com/cloud-leads';
+};
+
 // لو GitHub مارجعش آخر إصدار: صفحة "آخر إصدار" — بتفضل شغالة دايماً حتى بعد مسح الإصدارات القديمة
 const FALLBACK_RELEASE = {
-  version: '1.0.45',
+  version: '1.1.14',
   downloadUrl: 'https://github.com/samyaglan848/credo-pharma/releases/latest',
   fileName: 'Credo-Setup.exe',
-  fileSizeBytes: '107 MB'
+  fileSizeBytes: '102 MB'
 };
+
+function detectVisitorDevice() {
+  if (typeof navigator === 'undefined') {
+    return { isWindows: true, isMac: false, isMobile: false, deviceType: 'DESKTOP_WINDOWS' };
+  }
+  const ua = navigator.userAgent || '';
+  const isIpadDesktopUA = /Macintosh/i.test(ua) && Number(navigator.maxTouchPoints || 0) > 1;
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isIpadDesktopUA;
+  const isWindows = /Windows/i.test(ua) && !isMobile;
+  const isMac = /Macintosh|Mac OS X/i.test(ua) && !isMobile;
+  const deviceType = isMobile
+    ? 'MOBILE'
+    : (isWindows ? 'DESKTOP_WINDOWS' : (isMac ? 'DESKTOP_MAC' : 'DESKTOP'));
+  return { isWindows, isMac, isMobile, deviceType };
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export default function DownloadLeadModal({ isOpen, onClose }) {
   // Device Detection
-  const [deviceInfo, setDeviceInfo] = useState({ isWindows: true, isMobile: false, deviceType: 'DESKTOP_WINDOWS' });
-  
+  const [deviceInfo, setDeviceInfo] = useState(() => detectVisitorDevice());
+
   useEffect(() => {
-    const ua = navigator.userAgent || '';
-    const mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-    const win = ua.includes('Windows') && !mobile;
-    setDeviceInfo({
-      isWindows: win,
-      isMobile: mobile,
-      deviceType: win ? 'DESKTOP_WINDOWS' : (mobile ? 'MOBILE' : 'DESKTOP')
-    });
+    setDeviceInfo(detectVisitorDevice());
   }, []);
 
   // Form State
@@ -129,29 +155,66 @@ export default function DownloadLeadModal({ isOpen, onClose }) {
     return Object.keys(errs).length === 0;
   };
 
-  // Trigger download - direct download into browser's downloads manager without opening any tabs or pages
-  const triggerActualDownload = (data = leadResult) => {
-    setDownloadStarted(true);
-
-    // التحميل دايماً من مستودع الإصدارات العام (آخر نسخة)، مش من رابط سيرفر التراخيص
-    const finalUrl = latest.downloadUrl;
-
-    // Trigger browser download directly in the current page
-    // Note: NEVER set target="_blank" because it forces the browser to open an external GitHub tab/page.
-    const link = document.createElement('a');
-    link.href = finalUrl;
-    link.setAttribute('download', latest.fileName);
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    setTimeout(() => {
-      try {
-        document.body.removeChild(link);
-      } catch (e) {}
-    }, 1000);
+  // رابط التحميل المتتبع 24/7: يسجل إن العميل نزّل فعلاً (حتى لو ملأ الفورم من الموبايل وفتح الرابط لاحقاً من اللاب)
+  // ثم يحوله فوراً بسرعة GitHub CDN لملف التثبيت .exe
+  const getTrackedDownloadUrl = (data = leadResult) => {
+    const leadId = data?.lead?.id;
+    if (leadId && !String(leadId).startsWith('lead-local-')) {
+      return `${getCloudLeadsBase()}/public/leads/download-file?leadId=${encodeURIComponent(leadId)}`;
+    }
+    return latest.downloadUrl;
   };
 
-  // Submit Handler
+  // إبلاغ سيرفر التراخيص + السحابة فور بدء التحميل (مع keepalive عشان المتصفح ما يلغيش الطلب أبداً)
+  const reportDownloadStarted = (data = leadResult) => {
+    const leadId = data?.lead?.id;
+    if (!leadId || String(leadId).startsWith('lead-local-')) return;
+    const payload = JSON.stringify({ downloadDeviceType: deviceInfo.deviceType });
+    const apiBase = getApiBase();
+    if (apiBase) {
+      fetch(`${apiBase}/api/leads/${encodeURIComponent(leadId)}/track-download`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
+    }
+    fetch(`${getCloudLeadsBase()}/public/leads/${encodeURIComponent(leadId)}/track-download`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true
+    }).catch(() => {});
+  };
+
+  // Trigger download via hidden iframe (لا يوقف الصفحة ولا يلغي طلبات التتبع) + إرسال حدث التحميل فوراً
+  const triggerActualDownload = (data = leadResult) => {
+    setDownloadStarted(true);
+    reportDownloadStarted(data);
+
+    const finalUrl = getTrackedDownloadUrl(data);
+    try {
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      iframe.src = finalUrl;
+      document.body.appendChild(iframe);
+      setTimeout(() => {
+        try { document.body.removeChild(iframe); } catch (_) {}
+      }, 60000);
+    } catch (_) {
+      const link = document.createElement('a');
+      link.href = finalUrl;
+      link.setAttribute('download', latest.fileName);
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        try { document.body.removeChild(link); } catch (e) {}
+      }, 1000);
+    }
+  };
+
+  // Submit Handler — نسجّل البيانات الأول (على السيرفر الأساسي أو السحابة 24/7)، وبعدين نبدأ التحميل عشان الطلب ما يتلغيش أبداً
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -159,76 +222,103 @@ export default function DownloadLeadModal({ isOpen, onClose }) {
     setLoading(true);
     setErrors({});
 
-    const fallbackData = {
-      lead: { 
-        id: 'lead-' + Date.now(), 
-        doctorName: formData.doctorName.trim(), 
-        pharmacyName: formData.pharmacyName.trim(), 
-        phone: formData.phone.trim(),
-        governorate: formData.governorate
+    const detected = detectVisitorDevice();
+    setDeviceInfo(detected);
+
+    const leadPayload = {
+      doctorName: formData.doctorName.trim(),
+      pharmacyName: formData.pharmacyName.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim() || null,
+      country: 'مصر',
+      governorate: formData.governorate,
+      deviceType: detected.deviceType
+    };
+
+    let savedData = null;
+    const apiBase = getApiBase();
+
+    // 1) الإرسال لسيرفر التراخيص الأساسي أولاً (بمهلة 4.5 ثانية)
+    if (apiBase) {
+      try {
+        const response = await fetchWithTimeout(
+          `${apiBase}/api/leads/submit`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(leadPayload),
+            keepalive: true
+          },
+          4500
+        );
+        const resData = await response.json().catch(() => null);
+        if (response.ok && resData?.success && resData?.data?.lead?.id) {
+          savedData = resData.data;
+        }
+      } catch (err) {
+        console.warn('Primary lead API unreachable, falling back to 24/7 cloud buffer:', err?.message || err);
+      }
+    }
+
+    // 2) لو لابتوب سيرفر التراخيص مطفي أو مشغول → حفظ فوري في السحابة (Cloudflare D1 24/7) عشان ولا عميل يضيع!
+    if (!savedData) {
+      try {
+        const cloudResp = await fetchWithTimeout(
+          `${getCloudLeadsBase()}/public/leads/submit`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(leadPayload),
+            keepalive: true
+          },
+          6000
+        );
+        const cloudJson = await cloudResp.json().catch(() => null);
+        if (cloudResp.ok && cloudJson?.success && cloudJson?.data?.lead?.id) {
+          savedData = cloudJson.data;
+        }
+      } catch (err) {
+        console.warn('Cloud lead buffer fallback warning:', err?.message || err);
+      }
+    }
+
+    const finalData = savedData || {
+      lead: {
+        id: 'lead-local-' + Date.now(),
+        doctorName: leadPayload.doctorName,
+        pharmacyName: leadPayload.pharmacyName,
+        phone: leadPayload.phone,
+        governorate: leadPayload.governorate,
+        deviceType: detected.deviceType
       },
       release: latest
     };
 
-    // Immediately trigger direct silent download in the same page for desktop users
-    if (!deviceInfo.isMobile) {
-      triggerActualDownload(fallbackData);
-    }
-
-    const apiBase = getApiBase();
-    const apiUrl = apiBase ? `${apiBase}/api/leads/submit` : null;
-
-    if (apiUrl) {
-      try {
-        const response = await fetch(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            doctorName: formData.doctorName.trim(),
-            pharmacyName: formData.pharmacyName.trim(),
-            phone: formData.phone.trim(),
-            email: formData.email.trim() || null,
-            country: 'مصر',
-            governorate: formData.governorate,
-            deviceType: deviceInfo.deviceType
-          })
-        });
-
-        const resData = await response.json();
-
-        if (response.ok && resData.success) {
-          const leadData = resData.data;
-          setLeadResult(leadData);
-          setSubmitted(true);
-          setLoading(false);
-          return;
-        }
-      } catch (err) {
-        console.warn('API sync warning:', err);
-      }
-    }
-
-    // Direct download guarantee
-    setLeadResult(fallbackData);
+    setLeadResult(finalData);
     setSubmitted(true);
     setLoading(false);
+
+    // 3) بدء التحميل المباشر على الكمبيوتر/اللابتوب فقط بعد تأكيد حفظ البيانات
+    if (!detected.isMobile) {
+      triggerActualDownload(finalData);
+    }
   };
 
-  // Copy link
+  // Copy link (رابط متتبع خاص بالعميل: أول ما يفتحه من اللاب يتسجل إنه نزّل البرنامج)
   const handleCopy = () => {
-    const linkToCopy = latest.downloadUrl;
+    const linkToCopy = getTrackedDownloadUrl();
     navigator.clipboard.writeText(linkToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 3000);
   };
 
-  // Open WhatsApp to send link to doctor's own number
+  // Open WhatsApp to send tracked download link to doctor's own number
   const handleSendToDoctorWhatsApp = () => {
     let cleanPhone = formData.phone.replace(/[\s\-\+]/g, '');
     if (cleanPhone.startsWith('0')) cleanPhone = '2' + cleanPhone;
     if (!cleanPhone.startsWith('20')) cleanPhone = '20' + cleanPhone;
 
-    const downloadLink = latest.downloadUrl;
+    const downloadLink = getTrackedDownloadUrl();
     const text = encodeURIComponent(
       `مرحباً دكتور ${formData.doctorName}،\n` +
       `رابط تحميل برنامج نظام Credo Pharma المباشر لصيدليتك (${formData.pharmacyName}):\n` +
@@ -412,10 +502,10 @@ export default function DownloadLeadModal({ isOpen, onClose }) {
 
               {/* Device Hint Banner */}
               <div className="p-3 rounded-xl bg-cyan-50/80 dark:bg-cyan-950/30 border border-cyan-200/80 dark:border-cyan-800/60 flex items-center gap-2.5 text-xs text-primary-900 dark:text-cyan-200">
-                {deviceInfo.isWindows ? (
+                {!deviceInfo.isMobile ? (
                   <>
                     <Monitor className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                    <span>تم رصد جهاز كمبيوتر (Windows) 💻 — سيبدأ التنزيل المباشر فور تأكيد البيانات.</span>
+                    <span>تم رصد جهاز كمبيوتر / لابتوب ({deviceInfo.isWindows ? 'Windows' : (deviceInfo.isMac ? 'Mac' : 'Desktop')}) 💻 — سيبدأ التنزيل المباشر فور تأكيد البيانات.</span>
                   </>
                 ) : (
                   <>

@@ -5,6 +5,10 @@
       "destination": "https://desktop-1jkuvun.tail388242.ts.net/api/:path*"
     },
     {
+      "source": "/cloud-leads/:path*",
+      "destination": "https://credo-cloud-sync.credopharma.workers.dev/:path*"
+    },
+    {
       "source": "/demo",
       "destination": "/demo/index.html"
     },
